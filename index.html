@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر فاطمه</title>
+  <style>
+    body { margin:0; font-family: sans-serif; background:#f5f5f7; }
+    header { background:rgb(85, 63, 2); padding:20px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 6px #0001; }
+    .logo { display:flex; align-items:center; gap:10px; }
+    .logo-box { width:45px; height:45px; background:linear-gradient(135deg,#010005,#948928); border-radius:12px; color:white; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:20px; }
+    .container { max-width:1200px; margin:auto; padding:20px; display:grid; grid-template-columns:1fr 3fr; gap:20px; }
+    aside { background:rgb(207, 202, 202); padding:20px; border-radius:16px; box-shadow:0 2px 4px #0001; }
+    .btn { padding:8px 12px; border:1px solid #ddd; border-radius:10px; background:white; cursor:pointer; transition:0.3s; }
+    .btn:hover { background:#f5f5f5; }
+    .btn.active { background:#f5f5f5; border-color:#f7f7f7; }
+    .colors button { margin:3px; }
+    .product-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:20px; }
+    .card { background:rgb(85, 63, 2); border-radius:16px; padding:15px; box-shadow:0 2px 4px #0001; color:white; display:flex; flex-direction:column; justify-content:space-between; }
+    .card-img { height:160px; background:#eee; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:50px; margin-bottom:10px; }
+    .modal { position:fixed; inset:0; background:#0008; display:flex; align-items:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity 0.3s ease, visibility 0.3s; }
+    .modal.show { opacity:1; visibility:visible; }
+    .modal-box { background:white; padding:25px; border-radius:20px; width:90%; max-width:400px; text-align:center; box-shadow:0 5px 15px rgba(0,0,0,0.3); transform: scale(0.8); transition: transform 0.3s ease; }
+    .modal.show .modal-box { transform: scale(1); }
+    .modal-box h2 { margin-bottom:10px; }
+    .modal-box .payment-option { padding:12px 20px; margin:10px 0; border-radius:12px; border:1px solid #ddd; cursor:pointer; transition:0.3s; font-weight:bold; background:#f5f5f5; }
+    .modal-box .payment-option:hover { background:#e0e0e0; transform: scale(1.05); }
+    select { padding:5px; border-radius:8px; margin-top:10px; width:100%; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-box">ستا</div>
+    <div>
+      <h2 style="margin:0">  FATMA COLLECTION </h2>
+      <small style="color:#000000">متجر للملابس الرجالية والنسائية وإكسسوارات الهاتف</small>
+    </div>
+  </div>
+  <input id="search" placeholder="ابحث عن منتج" style="padding:10px; border:1px solid #ddd; border-radius:10px; width:200px;" />
+</header>
+
+<div class="container">
+  <aside>
+    <h3>الفئات</h3>
+    <button class="btn active" onclick="filterCategory('all')">الكل</button>
+    <button class="btn" onclick="filterCategory('jacket')">الجاكيتات</button>
+    <button class="btn" onclick="filterCategory('case')">كفرات الجوال</button>
+
+    <hr>
+    <h3>اللون</h3>
+    <div class="colors">
+      <button class="btn active" onclick="filterColor('all')">الكل</button>
+      <button class="btn" onclick="filterColor('أسود')">أسود</button>
+      <button class="btn" onclick="filterColor('رمادي')">رمادي</button>
+      <button class="btn" onclick="filterColor('بني')">بني</button>
+      <button class="btn" onclick="filterColor('شفاف')">شفاف</button>
+    </div>
+
+    <hr>
+    <h3>أحدث كفرات</h3>
+    <div id="latest"></div>
+
+    <hr>
+    <h3>اختر العملة</h3>
+    <select id="currency" onchange="render()">
+      <option value="USD" selected>دولار أمريكي $</option>
+      <option value="SAR">ريال سعودي ر.س</option>
+      <option value="AED">درهم إماراتي د.إ</option>
+      <option value="OMR">ريال عماني ر.ع</option>
+      <option value="KWD">دينار كويتي د.ك</option>
+      <option value="QAR">ريال قطري ر.ق</option>
+      <option value="BHD">دينار بحريني د.ب</option>
+    </select>
+  </aside>
+
+  <section>
+    <h1>المنتجات</h1>
+    <div class="product-grid" id="products"></div>
+  </section>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2 id="modalTitle"></h2>
+    <p>السعر: <b id="modalPrice"></b></p>
+    <div class="payment-option" onclick="pay('Visa')">الدفع بواسطة Visa</div>
+    <div class="payment-option" onclick="pay('MasterCard')">الدفع بواسطة MasterCard</div>
+    <button onclick="closeModal()" class="btn" style="margin-top:15px; width:100%">إغلاق</button>
+  </div>
+</div>
+
+<script>
+const products=[
+ {id:'j1',type:'jacket',title:'جاكيت جلد',price:20,colors:['أسود','بني'],icon:'🧥'},
+ {id:'j2',type:'jacket',title:'جاكيت شتوي',price:149,colors:['رمادي'],icon:'🧥'},
+ {id:'c1',type:'case',title:'كفر شفاف',price:19,colors:['شفاف','أسود'],icon:'📱',latest:true},
+ {id:'c2',type:'case',title:'كفر جلد',price:29,colors:['بني'],icon:'📱',latest:true}
+];
+
+const exchangeRates = { USD:1, SAR:3.75, AED:3.67, OMR:0.39, KWD:0.31, QAR:3.64, BHD:0.38 };
+const currencySymbols = { USD:'$', SAR:'ر.س', AED:'د.إ', OMR:'ر.ع', KWD:'د.ك', QAR:'ر.ق', BHD:'د.ب' };
+
+let category='all', color='all';
+let currentProduct = null;
+
+function convertPrice(price){
+  const cur = document.getElementById('currency').value;
+  return (price * exchangeRates[cur]).toFixed(2) + ' ' + currencySymbols[cur];
+}
+
+function render(){
+ const list=document.getElementById('products');
+ list.innerHTML='';
+ const search=document.getElementById('search').value;
+ products.filter(p=>
+   (category==='all'||p.type===category)&&
+   (color==='all'||p.colors.includes(color))&&
+   (p.title.includes(search))
+ ).forEach(p=>{
+   list.innerHTML+=`
+     <div class='card'>
+       <div class='card-img'>${p.icon}</div>
+       <h3>${p.title}</h3>
+       <p><b>${convertPrice(p.price)}</b></p>
+       <button class='btn' onclick="showDetails('${p.id}')">التفاصيل</button>
+       <button class='btn' style="margin-top:5px;" onclick="showModal('${p.id}')">الدفع</button>
+     </div>`;
+ });
+}
+
+function renderLatest(){
+ const l=document.getElementById('latest');
+ l.innerHTML='';
+ products.filter(p=>p.latest).forEach(p=>{
+   l.innerHTML+=`<div style='margin-bottom:10px;'>📱 ${p.title} — ${convertPrice(p.price)}</div>`;
+ });
+}
+
+function filterCategory(c){ category=c; render(); }
+function filterColor(c){ color=c; render(); }
+
+function showDetails(id){
+ const p = products.find(x=>x.id===id);
+ alert(`تفاصيل المنتج: ${p.title}\nالسعر: ${convertPrice(p.price)}`);
+}
+
+function showModal(id){
+ currentProduct = products.find(x=>x.id===id);
+ document.getElementById('modalTitle').innerText = currentProduct.title;
+ document.getElementById('modalPrice').innerText = convertPrice(currentProduct.price);
+ document.getElementById('modal').classList.add('show');
+}
+
+function pay(method){
+ alert(`تم الدفع عن طريق ${method} للمنتج "${currentProduct.title}" بسعر ${convertPrice(currentProduct.price)}`);
+ closeModal();
+}
+
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+document.getElementById('search').onkeyup=render;
+render();
+renderLatest();
+</script>
+
+</body>
+</html>
